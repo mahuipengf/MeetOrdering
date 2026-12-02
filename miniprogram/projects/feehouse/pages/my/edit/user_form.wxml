@@ -19,6 +19,15 @@
 	</view>
 	<view wx:if="{{formMobileFocus}}" class="hint-desc error">{{formMobileFocus}}</view>
 
+	<view class="form-group">
+		<view class="title {{isEdit?'':'must'}}">密码</view>
+		<view class="pwd-bar">
+			<input class="pwd-input" password="{{!showPassword}}" placeholder="{{isEdit?'不修改密码请留空':'设置6-20位登录密码'}}" placeholder-class="phc" model:value="{{formPassword}}" maxlength="20"></input>
+			<text wx:if="{{formPassword}}" class="pwd-eye {{showPassword?'pwd-eye-on':''}}" catchtap="bindEyeTap">👁</text>
+		</view>
+	</view>
+	<view wx:if="{{formPasswordFocus}}" class="hint-desc error">{{formPasswordFocus}}</view>
+
 </view>
 
 <view class="form-box shadow-project card-project margin-top-xs">

@@ -14,8 +14,16 @@ Page({
 	data: {
 		isLoad: false,
 		isEdit: false,
+		showPassword: false,
 
 		mobileCheck: setting.MOBILE_CHECK
+	},
+
+	// 小眼睛：切换密码显示/隐藏
+	bindEyeTap: function () {
+		this.setData({
+			showPassword: !this.data.showPassword
+		});
 	},
 
 	/**
@@ -31,6 +39,21 @@ Page({
 	},
 
 	_loadDetail: async function (e) {
+		// 已退出登录状态：不检测登录态，直接展示注册页
+		if (PassportBiz.isLogout()) {
+			this.setData({
+				isLoad: true,
+
+				fields: projectSetting.USER_FIELDS,
+
+				formName: '',
+				formMobile: '',
+				formPassword: '',
+				formForms: []
+			});
+			return;
+		}
+
 		let opts = {
 			title: 'bar'
 		}
@@ -46,6 +69,7 @@ Page({
 
 			formName: '',
 			formMobile: '',
+			formPassword: '',
 			formForms: []
 		});
 	},
@@ -100,8 +124,11 @@ Page({
 		try {
 			let data = this.data;
 
-			// 数据校验 
-			data = validate.check(data, PassportBiz.CHECK_FORM, this);
+			// 数据校验（注册需密码）
+			let checkForm = Object.assign({}, PassportBiz.CHECK_FORM, {
+				password: 'formPassword|must|string|min:6|max:20|name=密码'
+			});
+			data = validate.check(data, checkForm, this);
 			if (!data) return;
 
 			let forms = this.selectComponent("#cmpt-form").getForms(true);
@@ -125,7 +152,8 @@ Page({
 						else
 							wx.reLaunch({ url: '../index/my_index' });
 					}
-						pageHelper.showSuccToast('注册成功', 1500, callback);
+					PassportBiz.clearLogout();
+					pageHelper.showSuccToast('注册成功', 1500, callback);
 				}
 			});
 		} catch (err) {

@@ -1,0 +1,44 @@
+@import "../../../style/skin.wxss";
+
+page {
+	background-color: #F3F5F7 !important;
+}
+
+/* 登录页整体居中 */
+.login-main {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+/* 顶部头像logo */
+.login-logo {
+	margin-bottom: 60rpx;
+	text-align: center;
+}
+
+.login-logo-img {
+	width: 200rpx;
+	height: 200rpx;
+	border-radius: 32rpx;
+	box-shadow: 6rpx 6rpx 16rpx rgba(101, 136, 230, 0.25);
+}
+
+.form-box {
+	width: 100%;
+}
+
+.login-btn {
+	width: 100%;
+	margin-top: 60rpx;
+}
+
+.login-reg-bar {
+	text-align: center;
+	margin-top: 30rpx;
+	color: #6588E6;
+	font-size: 28rpx;
+}

@@ -1,15 +1,15 @@
 <view class="main {{skin.IS_SUB?'sub-margin-bottom':''}}">
 
 	<!--top area begin-->
-	<view class="upside upside-shadow" bindtap="url" data-url="{{user?'../edit/my_edit':'../reg/my_reg'}}"> 
+	<view class="upside upside-shadow" bindtap="url" data-url="{{user?'../edit/my_edit':'../login/my_login'}}">
 		<view class="user-bar">
 			<view class="detail">
-				<view class="name text-cut">{{user?user.USER_NAME:'欢迎回来~~~'}}</view>
+				<view class="name text-cut">{{user?user.USER_NAME:'请登录~~~'}}</view>
 				<view class="desc">
 					<view wx:if="{{user&&user.USER_STATUS==9}}" class="tag small radius bg-purple light">已禁用</view>
 					<view wx:elif="{{user&&user.USER_STATUS==0}}" class="tag small radius bg-orange light">已注册，待审核</view>
 					<view wx:elif="{{user&&user.USER_STATUS==8}}" class="tag small radius bg-red light">审核未通过，请修改资料</view>
-					<view wx:else class="text-cut">{{user?'欢迎回来~~~':'马上注册，使用更多功能'}}</view>
+					<view wx:else class="text-cut">{{user?'欢迎回来~~~':'登录或注册，使用更多功能'}}</view>
 				</view>
 			</view>
 			<view class="avatar">
@@ -24,12 +24,12 @@
 		
 		<!--base begin -->
 		<view class="comm-list menu card-project shadow-project">
-			<view class="item arrow" bindtap="url" data-url="../edit/my_edit">
+			<view class="item arrow" bindtap="url" data-url="{{user?'../edit/my_edit':'../login/my_login'}}">
 				<view class="content">
 					<text class="icon-edit my-icon-project"></text>
-					<text class="text-black">修改我的资料</text>
+					<text class="text-black">{{user?'修改我的资料':'登录 / 注册'}}</text>
 				</view>
-			</view>  
+			</view>
 
 			<view class="item arrow" bindtap="url" data-type="relaunch" data-url="../../sheet/my_data_list/sheet_my_data_list">
 				<view class="content">

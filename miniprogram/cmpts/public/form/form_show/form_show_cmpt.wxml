@@ -66,7 +66,7 @@
 	<block wx:elif="{{item.type=='select'}}">
 		<view class="form-group" id="form{{item.mark}}">
 			<view class="title {{item.must?'must':''}}">{{item.title}}</view>
-				<cmpt-picker style="flex:1" sourceData="{{item.selectOptions}}" data-idx="{{index}}" bind:select="bindSelectCmpt" item="{{item.val}}" />
+				<view class="select-input" data-idx="{{index}}" bindtap="bindSelectTap">{{item.val||'请选择'}}</view>
 		</view>
 		<view class="hint-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
 		<view wx:if="{{item.focus}}" class="hint-desc error">{{item.focus}}</view>
@@ -257,6 +257,20 @@
 
 	</block>
 </block>
+
+<!-- select自定义选择弹窗 -->
+<view wx:if="{{selectPopupShow}}" class="select-popup-mask" bindtap="bindSelectPopupCancel">
+	<view class="select-popup" catchtap="noop">
+		<view class="select-popup-bar">
+			<text class="select-popup-cancel" bindtap="bindSelectPopupCancel">取消</text>
+			<text class="select-popup-title">请选择{{selectPopupTitle}}</text>
+			<text class="select-popup-ok" bindtap="bindSelectPopupOk">确定</text>
+		</view>
+		<scroll-view scroll-y class="select-popup-list">
+			<view wx:for="{{selectPopupOptions}}" wx:key="val" class="select-popup-item {{item.val==selectPopupVal?'active':''}}" data-val="{{item.val}}" bindtap="bindSelectPopupItem">{{item.label}}</view>
+		</scroll-view>
+	</view>
+</view>
 
 <cmpt-modal model:show="{{showCheckModal}}" type="longdialog" title="请核对填写的信息" bind:click="bindSubmitCmpt" class="modal-check-info" slot-class="slot-class" cancelText="返回修改" confirmText="确认提交">
 

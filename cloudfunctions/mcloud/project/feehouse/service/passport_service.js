@@ -15,6 +15,7 @@ class PassportService extends BaseProjectService {
 	async register(userId, {
 		mobile,
 		name,
+		password,
 		forms,
 		userCheck
 	}) {
@@ -23,8 +24,15 @@ class PassportService extends BaseProjectService {
 			USER_MINI_OPENID: userId,
 		}
 		let cnt = await UserModel.count(where);
-		if (cnt > 0)
-			return await this.login(userId);
+		if (cnt > 0) {
+			let oldUser = await UserModel.getOne(where);
+			// 同账号（姓名+手机一致）重复提交，直接登录
+			if (oldUser && oldUser.USER_MOBILE == mobile && oldUser.USER_NAME == name)
+				return await this.login(userId);
+
+			// 换手机号注册新账号：解绑当前openid上的旧账号
+			await UserModel.edit({ USER_MINI_OPENID: userId, USER_TYPE: 1 }, { USER_MINI_OPENID: '' });
+		}
 
 		if (!userCheck) {
 			where = {
@@ -39,11 +47,12 @@ class PassportService extends BaseProjectService {
 				USER_MINI_OPENID: userId,
 				USER_MOBILE: mobile,
 				USER_NAME: name,
+				USER_PASSWORD: password,
 				USER_OBJ: dataUtil.dbForms2Obj(forms),
 				USER_FORMS: forms,
-				USER_REG_TIME: this._timestamp, 
+				USER_REG_TIME: this._timestamp,
 			}
-			await UserModel.insert(data); 
+			await UserModel.insert(data);
 
 			return await this.login(userId);
 		}
@@ -60,17 +69,18 @@ class PassportService extends BaseProjectService {
 			this.AppError('该“姓名与手机”未登记为用户，请修改或者联系管理员~');
 
 		// 入库
-		let data = {
-			USER_TYPE: 1,
-			USER_MINI_OPENID: userId,
-			USER_OBJ: dataUtil.dbForms2Obj(forms),
-			USER_FORMS: forms,
-			USER_REG_TIME: this._timestamp
+			let data = {
+				USER_TYPE: 1,
+				USER_MINI_OPENID: userId,
+				USER_PASSWORD: password,
+				USER_OBJ: dataUtil.dbForms2Obj(forms),
+				USER_FORMS: forms,
+				USER_REG_TIME: this._timestamp
+				}
+			await UserModel.edit(where, data);
+
+			return await this.login(userId);
 		}
-		await UserModel.edit(where, data); 
-		 
-		return await this.login(userId);
-	}
 
 	/** 获取手机号码 */
 	async getPhone(cloudID) {
@@ -92,7 +102,7 @@ class PassportService extends BaseProjectService {
 		let where = {
 			USER_MINI_OPENID: userId
 		}
-		let fields = 'USER_MOBILE,USER_NAME,USER_FORMS,USER_OBJ,USER_STATUS'
+		let fields = 'USER_MOBILE,USER_NAME,USER_PASSWORD,USER_FORMS,USER_OBJ,USER_STATUS'
 		return await UserModel.getOne(where, fields);
 	}
 
@@ -100,11 +110,16 @@ class PassportService extends BaseProjectService {
 	async editBase(userId, {
 		mobile,
 		name,
+		password,
 		forms,
 		userCheck
 	}) {
 		let user = await UserModel.getOne({ USER_MINI_OPENID: userId });
 		if (!user) return;
+
+		// 密码（选填，留空不修改）
+		let dataPwd = {};
+		if (password) dataPwd.USER_PASSWORD = password;
 
 		if (!userCheck) {
 			// 不校验
@@ -115,12 +130,12 @@ class PassportService extends BaseProjectService {
 			let cnt = await UserModel.count(whereMobile);
 			if (cnt > 0) this.AppError('该手机已注册，请更换');
 
-			let data = {
+			let data = Object.assign({
 				USER_MOBILE: mobile,
 				USER_NAME: name,
 				USER_OBJ: dataUtil.dbForms2Obj(forms),
 				USER_FORMS: forms,
-			};
+			}, dataPwd);
 			await UserModel.edit({ USER_MINI_OPENID: userId }, data);
 			return;
 
@@ -148,12 +163,12 @@ class PassportService extends BaseProjectService {
 				data);
 
 			// 赋予新数据
-			data = {
+			data = Object.assign({
 				USER_TYPE: 1,
 				USER_MINI_OPENID: userId,
 				USER_OBJ: dataUtil.dbForms2Obj(forms),
 				USER_FORMS: forms,
-			};
+			}, dataPwd);
 			await UserModel.edit(
 				{ USER_MINI_OPENID: mobile, USER_TYPE: 0 },
 				data);
@@ -161,10 +176,10 @@ class PassportService extends BaseProjectService {
 		}
 		else {
 			// 手机号码+姓名未出现变更
-			let data = {
+			let data = Object.assign({
 				USER_OBJ: dataUtil.dbForms2Obj(forms),
 				USER_FORMS: forms,
-			}; 
+			}, dataPwd);
 
 			await UserModel.edit(
 				{ USER_MINI_OPENID: userId, USER_TYPE: 1 },
@@ -173,6 +188,31 @@ class PassportService extends BaseProjectService {
 
 
 
+	}
+
+	/** 手机号+密码登录 */
+	async loginByPwd(userId, {
+		mobile,
+		password
+	}) {
+		let where = {
+			USER_MOBILE: mobile,
+			USER_PASSWORD: password,
+			USER_TYPE: 1
+		}
+		let user = await UserModel.getOne(where);
+		if (!user) this.AppError('手机号或密码不正确');
+
+		if (user.USER_STATUS == UserModel.STATUS.FORBID)
+			this.AppError('您的账号已禁用，无法登录');
+
+		// 绑定到当前设备：先解绑当前openid原账号，再把当前账号绑定到该openid
+		if (user.USER_MINI_OPENID != userId) {
+			await UserModel.edit({ USER_MINI_OPENID: userId, USER_TYPE: 1 }, { USER_MINI_OPENID: '' });
+			await UserModel.edit(user._id, { USER_MINI_OPENID: userId });
+		}
+
+		return await this.login(userId);
 	}
 
 	/** 登录 */

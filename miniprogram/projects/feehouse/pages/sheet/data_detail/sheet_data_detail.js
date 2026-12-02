@@ -2,6 +2,7 @@ const cloudHelper = require('../../../../../helper/cloud_helper.js');
 const pageHelper = require('../../../../../helper/page_helper.js');
 const ProjectBiz = require('../../../biz/project_biz.js');
 const PassportBiz = require('../../../../../comm/biz/passport_biz.js');
+const qr = require('../../../../../lib/tools/qrcode_lib.js');
 
 Page({
 
@@ -9,7 +10,10 @@ Page({
 	 * 页面的初始数据
 	 */
 	data: {
-		isLoad: false
+		isLoad: false,
+		showPayQr: false, // 缴费二维码弹窗
+		qrImg: '',
+		tradeNo: ''
 	},
 
 	/**
@@ -131,40 +135,73 @@ Page({
 
 	bindPayTap: async function (e) {
 		let id = this.data.id;
-		let idx = this.data.idx;
 
 		let params = {
 			id
 		}
 		let opts = {
-			title: '支付中'
+			title: '生成缴费码中'
 		}
 		let that = this;
-		await cloudHelper.callCloudSumbit('sheet/prepay', params, opts).then(async res => {
-			const payment = res.data.payment;
-			wx.requestPayment({
-				...payment,
-				success(result) {
-					wx.showModal({
-						title: '温馨提示',
-						showCancel: false,
-						content: '支付完成',
-						success(res) {
+		await cloudHelper.callCloudSumbit('sheet/prepay', params, opts).then(res => {
+			// 本地生成缴费二维码
+			let qrImg = qr.drawImg(res.data.qrContent, {
+				size: 400
+			});
+			that.setData({
+				showPayQr: true,
+				qrImg,
+				tradeNo: res.data.tradeNo
+			});
+		});
+	},
 
-						}
+	noop: function () { },
+
+	// 关闭二维码弹窗
+	bindPayCancelTap: function () {
+		this.setData({
+			showPayQr: false
+		});
+	},
+
+	// 确认已完成缴费
+	bindPayDoneTap: function () {
+		let id = this.data.id;
+		let idx = this.data.idx;
+		let tradeNo = this.data.tradeNo;
+		let that = this;
+
+		wx.showModal({
+			title: '温馨提示',
+			content: '请确认已通过扫码完成缴费',
+			success(res) {
+				if (!res.confirm) return;
+
+				let opts = {
+					title: '缴费确认中'
+				};
+				cloudHelper.callCloudSumbit('sheet/pay_done', { id, tradeNo }, opts).then(res => {
+					that.setData({
+						showPayQr: false
+					});
+					wx.showToast({
+						title: '缴费成功',
+						icon: 'success'
 					});
 
-				},
-				fail(err) {
-					pageHelper.showModal('支付失败， 请重新支付~');
-					console.error('pay fail', err);
-				},
-				async complete() {
-					await that._updateResult(id, idx);
-				}
-			})
+					// 刷新当前详情页
+					that._loadDetail();
 
-
+					// 刷新列表页对应条目状态
+					let parent = pageHelper.getPrevPage(2);
+					if (parent) {
+						parent.setData({
+							['dataList.list[' + idx + '].SHEET_DATA_PAY_STATUS']: 1
+						})
+					}
+				});
+			}
 		});
 	},
 

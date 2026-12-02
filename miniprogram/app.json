@@ -6,6 +6,7 @@
 		"projects/feehouse/pages/search/search",
 		"projects/feehouse/pages/my/index/my_index",
 		"projects/feehouse/pages/my/reg/my_reg",
+		"projects/feehouse/pages/my/login/my_login",
 		"projects/feehouse/pages/my/edit/my_edit",
 		"projects/feehouse/pages/my/foot/my_foot",
 		"projects/feehouse/pages/my/fav/my_fav",

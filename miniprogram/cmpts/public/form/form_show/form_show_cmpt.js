@@ -61,7 +61,12 @@ Component({
 		cacheName: '',
 		isLoad: false,
 		showCheckModal: false,
-		mobileCheck: setting.MOBILE_CHECK
+		mobileCheck: setting.MOBILE_CHECK,
+		selectPopupShow: false,
+		selectPopupIdx: -1,
+		selectPopupTitle: '',
+		selectPopupVal: '',
+		selectPopupOptions: []
 	},
 
 	/**
@@ -393,6 +398,57 @@ Component({
 			let idx = pageHelper.dataset(e, 'idx');
 			let val = e.detail.trim();
 			this._setForm(idx, val);
+		},
+
+		noop: function () { },
+
+		// 打开select自定义选择弹窗
+		bindSelectTap: function (e) {
+			let idx = pageHelper.dataset(e, 'idx');
+			let field = this.data.fields[idx];
+			if (!field || !field.selectOptions || field.selectOptions.length == 0) return;
+
+			let options = [];
+			for (let k = 0; k < field.selectOptions.length; k++) {
+				let opt = field.selectOptions[k];
+				if (typeof opt === 'object')
+					options.push({ label: opt.label, val: opt.val });
+				else
+					options.push({ label: opt, val: opt });
+			}
+
+			this.setData({
+				selectPopupShow: true,
+				selectPopupIdx: idx,
+				selectPopupTitle: field.title,
+				selectPopupVal: field.val || '',
+				selectPopupOptions: options
+			});
+		},
+
+		// 选中弹窗里的选项（仅高亮，点确定后生效）
+		bindSelectPopupItem: function (e) {
+			this.setData({
+				selectPopupVal: e.currentTarget.dataset.val
+			});
+		},
+
+		// 确定选择
+		bindSelectPopupOk: function () {
+			let idx = this.data.selectPopupIdx;
+			let val = this.data.selectPopupVal;
+			this.setData({
+				selectPopupShow: false
+			});
+			if (idx < 0 || !val) return;
+			this._setForm(idx, val);
+		},
+
+		// 取消选择
+		bindSelectPopupCancel: function () {
+			this.setData({
+				selectPopupShow: false
+			});
 		},
 
 		bindCheckBoxCmpt: function (e) {

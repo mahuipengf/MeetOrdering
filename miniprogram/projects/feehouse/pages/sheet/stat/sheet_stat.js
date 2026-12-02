@@ -19,7 +19,10 @@ Page({
 	 */
 	onLoad: async function (options) {
 		ProjectBiz.initPage(this);
-		//if (!await PassportBiz.loginMustBackWin(this)) return;  
+		//if (!await PassportBiz.loginMustBackWin(this)) return;
+
+		// 未登录不展示缴费统计内容
+		if (!this._setLoginState()) return;
 
 		this._loadList();
 	},
@@ -31,6 +34,7 @@ Page({
 	},
 
 	bindTimeTap: function (e) {
+		if (!this.data.logged) return;
 		let time = Number(pageHelper.dataset(e, 'time'));
 		this.setData({ time, isLoad: false });
 		this._loadList();
@@ -93,7 +97,20 @@ Page({
 	 * 生命周期函数--监听页面显示
 	 */
 	onShow: function () {
+		let wasLogged = this.data.logged;
+		let logged = this._setLoginState();
+		// 登录后首次展示，加载统计
+		if (logged && !wasLogged && !this.data.isLoad)
+			this._loadList();
+	},
 
+	// 标记当前是否已登录（未登录不展示内容）
+	_setLoginState: function () {
+		let logged = PassportBiz.isLogin() && !PassportBiz.isLogout();
+		this.setData({
+			logged
+		});
+		return logged;
 	},
 
 	/**
@@ -126,11 +143,13 @@ Page({
 	 * 页面相关事件处理函数--监听用户下拉动作
 	 */
 	onPullDownRefresh: async function () {
-		await this._loadList();
+		if (this.data.logged)
+			await this._loadList();
 		wx.stopPullDownRefresh();
 	},
 
 	bindRefreshTap: async function (e) {
+		if (!this.data.logged) return;
 		await this._loadList();
 	},
 

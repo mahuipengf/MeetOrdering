@@ -15,7 +15,12 @@
 					<view class="mao">：</view>
 					<view class="content">{{user.USER_MOBILE}} <text class="icon-phone text-l margin-left-xs"></text></view>
 				</view>
-			 
+
+				<view class="info-item" wx:if="{{user.USER_PASSWORD}}" bindtap="bindPwdTap">
+					<view class="title">登录密码</view>
+					<view class="mao">：</view>
+					<view class="content">{{showPwd?user.USER_PASSWORD:'••••••'}} <text class="pwd-eye {{showPwd?'pwd-eye-on':''}}">👁</text></view>
+				</view>
 				<view class="info-item">
 					<view class="title">添加时间</view>
 					<view class="mao">：</view>

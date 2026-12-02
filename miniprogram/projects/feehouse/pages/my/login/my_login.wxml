@@ -1,0 +1,24 @@
+<view class="main padding-project login-main">
+	<view class="login-logo">
+		<image class="login-logo-img" src="/images/绿色家园小程序头像1.png" mode="aspectFit" />
+	</view>
+
+	<view class="form-box shadow-project card-project">
+		<view class="form-group">
+			<view class="title must">手机号</view>
+			<view class="pwd-bar">
+				<input class="pwd-input" type="number" placeholder="填写注册时的手机号" placeholder-class="phc" model:value="{{formMobile}}" maxlength="11"></input>
+			</view>
+		</view>
+		<view class="form-group">
+			<view class="title must">密码</view>
+			<view class="pwd-bar">
+				<input class="pwd-input" password="{{!showPassword}}" placeholder="填写登录密码" placeholder-class="phc" model:value="{{formPassword}}" maxlength="20"></input>
+				<text wx:if="{{formPassword}}" class="pwd-eye {{showPassword?'pwd-eye-on':''}}" catchtap="bindEyeTap">👁</text>
+			</view>
+		</view>
+	</view>
+
+	<button bindtap="bindLoginTap" class="btn-base btn-project shadow login-btn">登 录</button>
+	<view class="login-reg-bar" bindtap="bindRegTap">还没有账号？去注册 ></view>
+</view>

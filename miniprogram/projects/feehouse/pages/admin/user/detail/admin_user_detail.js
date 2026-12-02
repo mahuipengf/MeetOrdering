@@ -9,6 +9,7 @@ Page({
 	 */
 	data: {
 		isLoad: false,
+		showPwd: false, // 密码掩码/明文切换
 	},
 
 	/**
@@ -98,5 +99,12 @@ Page({
 	},
 	url(e) {
 		pageHelper.url(e, this);
+	},
+
+	// 点击切换密码掩码/明文
+	bindPwdTap() {
+		this.setData({
+			showPwd: !this.data.showPwd
+		});
 	}
 })

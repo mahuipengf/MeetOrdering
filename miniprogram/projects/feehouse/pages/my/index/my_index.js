@@ -38,6 +38,15 @@ Page({
 	 * 生命周期函数--监听页面显示
 	 */
 	onShow: async function () {
+		// 已退出登录状态，不自动登录
+		if (PassportBiz.isLogout()) {
+			this.setData({
+				user: null,
+				isLogin: false
+			});
+			return;
+		}
+
 		await PassportBiz.loginSilenceMust(this);
 		this._loadUser();
 
@@ -103,7 +112,7 @@ Page({
 	},
 
 	bindSetTap: function (e, skin) {
-		let itemList = ['清除缓存', '后台管理'];
+		let itemList = ['清除缓存', '退出登录', '后台管理'];
 		wx.showActionSheet({
 			itemList,
 			success: async res => {
@@ -114,6 +123,21 @@ Page({
 				}
 
 				if (idx == 1) {
+					// 退出登录：清除登录态，回到首页（最新通知）
+					PassportBiz.logout();
+					wx.showToast({
+						title: '已退出登录',
+						icon: 'success',
+						duration: 1000
+					});
+					setTimeout(() => {
+						wx.reLaunch({
+							url: '../../news/index/news_index',
+						});
+					}, 1000);
+				}
+
+				if (idx == 2) {
 					if (setting.IS_SUB) {
 						AdminBiz.adminLogin(this, 'admin', '123456');
 					} else {

@@ -120,4 +120,83 @@
 .pay-info .pay-btn .right {
 	font-size: 28rpx;
 }
+
+/* 缴费二维码弹窗 */
+.pay-qr-mask {
+	position: fixed;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.5);
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.pay-qr-box {
+	width: 600rpx;
+	background: #fff;
+	border-radius: 24rpx;
+	padding: 40rpx 40rpx 30rpx;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.pay-qr-title {
+	font-size: 34rpx;
+	font-weight: bold;
+	color: #333;
+}
+
+.pay-qr-img {
+	width: 400rpx;
+	height: 400rpx;
+	margin-top: 30rpx;
+}
+
+.pay-qr-amount {
+	font-size: 44rpx;
+	font-weight: bold;
+	color: #fa5151;
+	margin-top: 20rpx;
+}
+
+.pay-qr-hint {
+	font-size: 24rpx;
+	color: #999;
+	text-align: center;
+	margin-top: 16rpx;
+	line-height: 1.6;
+}
+
+.pay-qr-btns {
+	width: 100%;
+	display: flex;
+	margin-top: 30rpx;
+}
+
+.pay-qr-btns .pay-qr-cancel {
+	flex: 1;
+	text-align: center;
+	padding: 22rpx 0;
+	border-radius: 25rpx;
+	background: #f2f2f2;
+	color: #666;
+	font-size: 28rpx;
+	margin-right: 20rpx;
+}
+
+.pay-qr-btns .pay-qr-ok {
+	flex: 1;
+	text-align: center;
+	padding: 22rpx 0;
+	border-radius: 25rpx;
+	background: var(--projectColor);
+	color: #fff;
+	font-size: 28rpx;
+	font-weight: bold;
+}
  

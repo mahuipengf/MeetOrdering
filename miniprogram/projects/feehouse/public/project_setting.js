@@ -12,6 +12,7 @@ module.exports = { //feehouse
 	// 用户
 	USER_REG_CHECK: false,
 	USER_FIELDS: [
+		{ mark: 'community', title: '当前小区', type: 'select', must: true, selectOptions: ['金域名邸一区', '金域名邸二区', '金域名邸三区'] },
 		{ mark: 'building', title: '楼栋房号', type: 'text', must: true },
 	],
 

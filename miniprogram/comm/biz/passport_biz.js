@@ -98,8 +98,32 @@ class PassportBiz extends BaseBiz {
 		return false;
 	}
 
+	// 是否处于已退出登录状态
+	static isLogout() {
+		return !!cacheHelper.get(constants.CACHE_LOGOUT);
+	}
+
+	// 退出登录（清除登录态并标记，阻止静默自动登录）
+	static logout() {
+		cacheHelper.set(constants.CACHE_LOGOUT, true, constants.CACHE_TOKEN_EXPIRE);
+		cacheHelper.remove(constants.CACHE_TOKEN);
+	}
+
+	// 清除退出标记（登录/注册成功后调用）
+	static clearLogout() {
+		cacheHelper.remove(constants.CACHE_LOGOUT);
+	}
+
 	// 登录判断及处理
 	static async loginCheck(mustLogin = false, method = 'back', title = '', that = null) {
+		// 已退出登录状态，不自动登录
+		if (PassportBiz.isLogout()) {
+			if (that) that.setData({
+				isLogin: false
+			});
+			return false;
+		}
+
 		let token = cacheHelper.get(constants.CACHE_TOKEN);
 		if (token && method != 'must') {
 			if (that)

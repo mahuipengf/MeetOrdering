@@ -1,4 +1,7 @@
 <view class="main">
+	<view wx:if="{{!logged}}" class="login-hint">请先登录后查看缴费统计</view>
+
+	<block wx:if="{{logged}}">
 	<scroll-view scroll-x class="bg-white tab text-l text-bold text-center solid-bottom">
 		<view bindtap="bindTimeTap" data-time="180" class="item text-project {{time==180?'cur':''}}">最近半年</view>
 		<view bindtap="bindTimeTap" data-time="365" class="item text-gray {{time==365?'cur':''}}">最近1年</view>
@@ -40,11 +43,12 @@
 		</block>
 
 	</view>
+	</block>
 	<view style="height: 200rpx;"></view>
 
 </view>
 
-<view class="refresh" bindtap="bindRefreshTap"> 
+<view wx:if="{{logged}}" class="refresh" bindtap="bindRefreshTap">
 	<view class="txt">刷新</view>
 </view>
 

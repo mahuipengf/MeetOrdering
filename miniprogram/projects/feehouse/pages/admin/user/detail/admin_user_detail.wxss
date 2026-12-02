@@ -3,3 +3,13 @@
 .main-admin {
 	padding: 30rpx 0rpx;
 }
+
+/* 密码眼睛图标 */
+.pwd-eye {
+	font-size: 30rpx;
+	color: #bbb;
+}
+
+.pwd-eye-on {
+	color: #2499f2;
+}

@@ -5,6 +5,95 @@
 	line-height: 60rpx;
 }
 
+/* select字段输入框样式（回填内容靠左展示） */
+.select-input {
+	flex: 1;
+	text-align: left;
+	padding-right: 40rpx;
+	min-height: 60rpx;
+	line-height: 60rpx;
+	font-size: 28rpx;
+	color: #333;
+	position: relative;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.select-input::after {
+	content: "›";
+	position: absolute;
+	right: 10rpx;
+	top: 0;
+	color: #bbb;
+	font-size: 30rpx;
+}
+
+/* select自定义选择弹窗 */
+.select-popup-mask {
+	position: fixed;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.4);
+	z-index: 999;
+}
+
+.select-popup {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: #fff;
+	border-radius: 24rpx 24rpx 0 0;
+	z-index: 1000;
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+.select-popup-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 24rpx 30rpx;
+	border-bottom: 1rpx solid #eee;
+}
+
+.select-popup-title {
+	font-size: 32rpx;
+	color: #333;
+	font-weight: bold;
+}
+
+.select-popup-cancel {
+	font-size: 30rpx;
+	color: #999;
+}
+
+.select-popup-ok {
+	font-size: 30rpx;
+	color: #6588E6;
+	font-weight: bold;
+}
+
+.select-popup-list {
+	max-height: 600rpx;
+}
+
+.select-popup-item {
+	padding: 28rpx 30rpx;
+	font-size: 36rpx;
+	color: #333;
+	text-align: center;
+	border-bottom: 1rpx solid #f5f5f5;
+}
+
+.select-popup-item.active {
+	color: #6588E6;
+	font-weight: bold;
+	background: #f5f8ff;
+}
+
 .form-group .picker-select {
 	padding-right: 40rpx;
 	overflow: hidden;

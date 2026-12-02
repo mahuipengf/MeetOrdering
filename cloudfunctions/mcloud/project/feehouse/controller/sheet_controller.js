@@ -1,7 +1,6 @@
 /**
  * Notes:表格模块控制器
  * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux0730 (wechat)
- * Date: 2023-03-12 04:00:00 
  */
 
 const BaseProjectController = require('./base_project_controller.js');
@@ -22,6 +21,20 @@ class SheetController extends BaseProjectController {
 
 		let service = new SheetService();
 		return await service.prepay(this._userId, input.id);
+	}
+
+	async payDone() {
+		// 数据校验
+		let rules = {
+			id: 'must|id',
+			tradeNo: 'string|min:1|max:40|name=缴费单号',
+		};
+
+		// 取得数据
+		let input = this.validateData(rules);
+
+		let service = new SheetService();
+		return await service.payDone(this._userId, input.id, input.tradeNo);
 	}
 
 	async queryPayResult() {

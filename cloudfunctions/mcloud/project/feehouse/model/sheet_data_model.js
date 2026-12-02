@@ -1,7 +1,6 @@
 /**
  * Notes: 数据表格记录实体
  * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux0730 (wechat)
- * Date: 2023-02-04 19:20:00 
  */
 
 

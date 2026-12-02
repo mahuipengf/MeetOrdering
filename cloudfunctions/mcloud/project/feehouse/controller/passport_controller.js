@@ -39,6 +39,7 @@ class PassportController extends BaseProjectController {
 		let rules = {
 			name: 'must|string|min:1|max:30|name=姓名',
 			mobile: 'must|mobile|name=手机',
+			password: 'must|string|min:6|max:20|name=密码',
 			forms: 'array|name=表单',
 			userCheck: 'bool|must|name=校验规则',
 		};
@@ -59,6 +60,7 @@ class PassportController extends BaseProjectController {
 		let rules = {
 			name: 'must|string|min:1|max:30|name=姓名',
 			mobile: 'must|mobile|name=手机',
+			password: 'string|min:6|max:20|name=密码',
 			forms: 'array|name=表单',
 			userCheck: 'bool|must|name=校验规则',
 		};
@@ -83,6 +85,21 @@ class PassportController extends BaseProjectController {
 
 		let service = new PassportService();
 		return await service.login(this._userId);
+	}
+
+	/** 手机号+密码登录 */
+	async loginByPwd() {
+		// 数据校验
+		let rules = {
+			mobile: 'must|mobile|name=手机号',
+			password: 'must|string|min:6|max:20|name=密码',
+		};
+
+		// 取得数据
+		let input = this.validateData(rules);
+
+		let service = new PassportService();
+		return await service.loginByPwd(this._userId, input);
 	}
 
 }

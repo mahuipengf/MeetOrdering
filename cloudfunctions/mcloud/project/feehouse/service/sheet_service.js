@@ -80,28 +80,16 @@ class SheetService extends BaseProjectService {
 
 	// 取得账单详情
 	async getMySheetDataDetail(userId, sheetDataId) {
-		let where = {};
+		let user = await UserModel.getOne({ USER_MINI_OPENID: userId, USER_STATUS: UserModel.STATUS.COMM });
+		if (!user) this.AppError('用户不存在或者状态异常');
 
-		if (!config.IS_DEMO) {
-			let user = await UserModel.getOne({ USER_MINI_OPENID: userId, USER_STATUS: UserModel.STATUS.COMM });
-			if (!user) this.AppError('用户不存在或者状态异常');
-
-			where = {
-				_id: sheetDataId,
-				SHEET_DATA_NAME: user.USER_NAME,
-				SHEET_DATA_MOBILE: user.USER_MOBILE,
-			}
-		}
-		else {
-			where = {
-				_id: sheetDataId,
-				SHEET_DATA_NAME: 'Tom',
-				SHEET_DATA_MOBILE: '14600000000',
-			}
-		}
-
-		let sheetData = await SheetDataModel.getOne(where);
+		let sheetData = await SheetDataModel.getOne(sheetDataId);
 		if (!sheetData) return null;
+
+		// 公共账单（姓名手机为空）任何用户可见，否则仅本人账单
+		if (sheetData.SHEET_DATA_NAME
+			&& (sheetData.SHEET_DATA_NAME != user.USER_NAME || sheetData.SHEET_DATA_MOBILE != user.USER_MOBILE))
+			return null;
 
 		let sheet = await SheetModel.getOne({ _id: sheetData.SHEET_DATA_SHEET_ID, SHEET_STATUS: SheetModel.STATUS.COMM });
 		if (!sheet) this.AppError('支付项目不存在');
@@ -128,26 +116,30 @@ class SheetService extends BaseProjectService {
 		};
 		let fields = 'SHEET_DATA_PAY_TIME,SHEET_DATA_ADD_TIME,SHEET_DATA_FEE,SHEET_DATA_FORMS,SHEET_DATA_PAY_FEE,SHEET_DATA_PAY_STATUS,sheet.SHEET_TITLE,sheet.SHEET_OBJ';
 
-		let where = {};
+		let whereAnd = {
+			_pid: this.getProjectId(),
+			'sheet.SHEET_STATUS': SheetModel.STATUS.COMM
+		};
+
+		// 本人账单 + 公共账单（姓名手机为空，如2026年度垃圾清理费，所有用户可见）
+		let whereOr;
 		if (!config.IS_DEMO) {
 			let user = await UserModel.getOne({ USER_MINI_OPENID: userId });
 			if (!user) return null;
-			where = {
-				SHEET_DATA_NAME: user.USER_NAME,
-				SHEET_DATA_MOBILE: user.USER_MOBILE,
-				'sheet.SHEET_STATUS': SheetModel.STATUS.COMM
-			};
+			whereOr = [
+				{ SHEET_DATA_NAME: user.USER_NAME, SHEET_DATA_MOBILE: user.USER_MOBILE },
+				{ SHEET_DATA_NAME: '', SHEET_DATA_MOBILE: '' }
+			];
 		}
 		else {
-			where = {
-				SHEET_DATA_NAME: 'Tom',
-				SHEET_DATA_MOBILE: '14600000000',
-				'sheet.SHEET_STATUS': SheetModel.STATUS.COMM
-			};
+			whereOr = [
+				{ SHEET_DATA_NAME: 'Tom', SHEET_DATA_MOBILE: '14600000000' },
+				{ SHEET_DATA_NAME: '', SHEET_DATA_MOBILE: '' }
+			];
 		}
 
 		if (util.isDefined(search) && search) {
-			where['SHEET_DATA_SHEET_TITLE'] = {
+			whereAnd['SHEET_DATA_SHEET_TITLE'] = {
 				$regex: '.*' + search,
 				$options: 'i'
 			};
@@ -155,7 +147,7 @@ class SheetService extends BaseProjectService {
 			// 搜索菜单
 			switch (sortType) {
 				case 'status': {
-					where['SHEET_DATA_PAY_STATUS'] = Number(sortVal);
+					whereAnd['SHEET_DATA_PAY_STATUS'] = Number(sortVal);
 					break;
 				}
 				case 'sort': { //按时间倒序
@@ -165,6 +157,11 @@ class SheetService extends BaseProjectService {
 
 			}
 		}
+
+		let where = {
+			and: whereAnd,
+			or: whereOr
+		};
 
 		let joinParams = {
 			from: SheetModel.CL,
@@ -288,10 +285,64 @@ class SheetService extends BaseProjectService {
 	}
 
 
-	// 预支付
+	// 预支付：校验账单并生成缴费二维码内容
 	async prepay(userId, sheetDataId) {
+		let user = await UserModel.getOne({ USER_MINI_OPENID: userId });
+		if (!user) this.AppError('用户不存在，请先注册');
 
-		this.AppError('[物业缴费]该功能暂不开放，如有需要请加作者微信：cclinux0730');
+		let sheetData = await SheetDataModel.getOne(sheetDataId);
+		if (!sheetData) this.AppError('账单不存在或已被删除');
+		if (sheetData.SHEET_DATA_PAY_STATUS != 0) this.AppError('该账单已缴费或无需缴费，请勿重复操作');
+
+		// 公共账单（姓名手机为空）任何用户可缴，否则仅本人账单
+		if (sheetData.SHEET_DATA_NAME
+			&& (sheetData.SHEET_DATA_NAME != user.USER_NAME || sheetData.SHEET_DATA_MOBILE != user.USER_MOBILE))
+			this.AppError('无权操作该账单');
+
+		let sheet = await SheetModel.getOne(sheetData.SHEET_DATA_SHEET_ID);
+		if (!sheet) this.AppError('缴费项目不存在');
+
+		// 商家订单号（32位内）
+		let tradeNo = 'QR' + this._timestamp + Math.floor(Math.random() * 1000);
+
+		let qrContent = '金域名邸物业缴费\n'
+			+ '项目：' + sheet.SHEET_TITLE + '\n'
+			+ '户名：' + user.USER_NAME + '\n'
+			+ '金额：' + (sheetData.SHEET_DATA_FEE / 100) + '元\n'
+			+ '单号：' + tradeNo;
+
+		return {
+			tradeNo,
+			qrContent
+		};
+	}
+
+	// 完成缴费：标记账单已缴并重新统计
+	async payDone(userId, sheetDataId, tradeNo) {
+		let user = await UserModel.getOne({ USER_MINI_OPENID: userId });
+		if (!user) this.AppError('用户不存在，请先注册');
+
+		let sheetData = await SheetDataModel.getOne(sheetDataId);
+		if (!sheetData) this.AppError('账单不存在或已被删除');
+		if (sheetData.SHEET_DATA_PAY_STATUS == 1) return { status: 1 };
+		if (sheetData.SHEET_DATA_PAY_STATUS != 0) this.AppError('该账单无需缴费');
+
+		if (sheetData.SHEET_DATA_NAME
+			&& (sheetData.SHEET_DATA_NAME != user.USER_NAME || sheetData.SHEET_DATA_MOBILE != user.USER_MOBILE))
+			this.AppError('无权操作该账单');
+
+		let data = {
+			SHEET_DATA_PAY_STATUS: 1,
+			SHEET_DATA_PAY_TRADE_NO: tradeNo,
+			SHEET_DATA_PAY_FEE: sheetData.SHEET_DATA_FEE,
+			SHEET_DATA_PAY_TIME: this._timestamp
+		};
+		await SheetDataModel.edit(sheetDataId, data);
+
+		// 重新统计
+		await this.statSheetData(sheetData.SHEET_DATA_SHEET_ID);
+
+		return { status: 1 };
 	}
 
 	// 查询支付结果

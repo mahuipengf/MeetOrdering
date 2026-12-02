@@ -13,6 +13,7 @@ Page({
 	data: {
 		isLoad: false,
 		isEdit: true,
+		showPassword: false,
 
 		mobileCheck: setting.MOBILE_CHECK
 	},
@@ -42,10 +43,28 @@ Page({
 
 			fields: projectSetting.USER_FIELDS,
 
-			formName: user.USER_NAME, 
+			formName: user.USER_NAME,
 			formMobile: user.USER_MOBILE,
+
+			// 回显已设置的密码（默认圆点掩码，点小眼睛查看）
+			formPassword: this._fixPwd(user.USER_PASSWORD),
+
 			formForms: user.USER_FORMS
 		})
+	},
+
+	// 旧版md5密码(32位十六进制)不可逆，无法回显，留空由用户重设
+	_fixPwd: function (pwd) {
+		if (!pwd) return '';
+		if (/^[0-9a-fA-F]{32}$/.test(pwd)) return '';
+		return pwd;
+	},
+
+	// 小眼睛：切换密码显示/隐藏
+	bindEyeTap: function () {
+		this.setData({
+			showPassword: !this.data.showPassword
+		});
 	},
 
 	/**
@@ -99,8 +118,11 @@ Page({
 	bindSubmitTap: async function (e) {
 		try {
 			let data = this.data;
-			// 数据校验 
-			data = validate.check(data, PassportBiz.CHECK_FORM, this);
+			// 数据校验（密码选填，留空不修改）
+			let checkForm = Object.assign({}, PassportBiz.CHECK_FORM, {
+				password: 'formPassword|string|min:6|max:20|name=密码'
+			});
+			data = validate.check(data, checkForm, this);
 			if (!data) return;
 
 			let forms = this.selectComponent("#cmpt-form").getForms(true);

@@ -43,3 +43,17 @@
 	</view>
 
 </view>
+
+<!-- 缴费二维码弹窗 -->
+<view wx:if="{{showPayQr}}" class="pay-qr-mask" bindtap="bindPayCancelTap">
+	<view class="pay-qr-box" catchtap="noop">
+		<view class="pay-qr-title">扫码缴费</view>
+		<image class="pay-qr-img" src="{{qrImg}}" mode="widthFix" />
+		<view class="pay-qr-amount">¥{{sheetData.SHEET_DATA_FEE/100}}</view>
+		<view class="pay-qr-hint">请使用微信「扫一扫」识别二维码完成缴费，缴费完成后点击「已完成缴费」</view>
+		<view class="pay-qr-btns">
+			<view class="pay-qr-cancel" bindtap="bindPayCancelTap">取消</view>
+			<view class="pay-qr-ok" bindtap="bindPayDoneTap">已完成缴费</view>
+		</view>
+	</view>
+</view>

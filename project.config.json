@@ -40,9 +40,11 @@
 		"useCompilerPlugins": false,
 		"ignoreUploadUnusedFiles": true,
 		"useStaticServer": true,
-		"condition": false
+		"condition": false,
+		"compileWorklet": false,
+		"localPlugins": false
 	},
-	"appid": "wxb100b44af794708e",
+	"appid": "wx4647829a3176c2cc",
 	"projectname": "Multi多功能平台",
 	"libVersion": "2.17.0",
 	"simulatorType": "wechat",

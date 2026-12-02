@@ -22,6 +22,7 @@ UserModel.DB_STRUCTURE = {
 
 	USER_NAME: 'string|false|comment=用户名',
 	USER_MOBILE: 'string|false|comment=联系电话',
+	USER_PASSWORD: 'string|false|comment=登录密码(md5)',
 
 	USER_FORMS: 'array|true|default=[]',
 	USER_OBJ: 'object|true|default={}',

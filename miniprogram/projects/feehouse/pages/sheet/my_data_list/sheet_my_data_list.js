@@ -15,7 +15,9 @@ Page({
 	 */
 	onLoad: async function (options) {
 		ProjectBiz.initPage(this);
-	//	if (!await PassportBiz.loginMustBackWin(this)) return;
+
+		// 未登录不展示账单内容
+		if (!this._setLoginState()) return;
 
 		this._getSearchMenu();
 	},
@@ -31,7 +33,20 @@ Page({
 	 * 生命周期函数--监听页面显示
 	 */
 	onShow: function () {
+		let wasLogged = this.data.logged;
+		let logged = this._setLoginState();
+		// 登录后首次展示，加载账单
+		if (logged && !wasLogged && !this.data.isLoad)
+			this._getSearchMenu();
+	},
 
+	// 标记当前是否已登录（未登录不展示内容）
+	_setLoginState: function () {
+		let logged = PassportBiz.isLogin() && !PassportBiz.isLogout();
+		this.setData({
+			logged
+		});
+		return logged;
 	},
 
 	/**

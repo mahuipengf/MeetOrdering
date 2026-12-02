@@ -11,6 +11,7 @@ module.exports = {
 	'home/setup_get': 'home_controller@getSetup',
 
 	'passport/login': 'passport_controller@login',
+	'passport/login_by_pwd': 'passport_controller@loginByPwd',
 	'passport/phone': 'passport_controller@getPhone',
 	'passport/my_detail': 'passport_controller@getMyDetail',
 	'passport/register': 'passport_controller@register',
@@ -74,6 +75,7 @@ module.exports = {
 	'sheet/my_data_detail': 'sheet_controller@getMySheetDataDetail',
 	'sheet/my_chart': 'sheet_controller@getMySheetChartList',
 	'sheet/prepay': 'sheet_controller@prepay#demo',
+	'sheet/pay_done': 'sheet_controller@payDone',
 	'sheet/pay_result': 'sheet_controller@queryPayResult',
 
 	'admin/sheet_list': 'admin/admin_sheet_controller@getAdminSheetList',
